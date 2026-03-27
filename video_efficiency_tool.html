@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>視頻生成效率工具</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f2430;
+      --text: #f4f7fb;
+      --muted: #aeb7c6;
+      --line: #2a3140;
+      --accent: #8fb8ff;
+      --accent-2: #cadbff;
+      --danger: #ff8e8e;
+      --ok: #98f0b5;
+      --shadow: 0 12px 30px rgba(0,0,0,.28);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #0c0f14 0%, #111520 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+    }
+
+    body {
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom) 14px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(143,184,255,.16), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 920px) {
+      .grid.two {
+        grid-template-columns: 1.05fr .95fr;
+      }
+    }
+
+    .card {
+      background: rgba(23, 26, 33, .96);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .muted { color: var(--muted); }
+    .tiny { font-size: 12px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--accent-2);
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    textarea {
+      min-height: 230px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(143,184,255,.12);
+    }
+
+    .row {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .row.two { grid-template-columns: 1fr 1fr; }
+      .row.three { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .switches {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .switch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .switch input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #8fb8ff, #b1caff);
+      color: #111523;
+    }
+
+    .secondary {
+      background: #232938;
+      color: var(--text);
+      border: 1px solid #30384a;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed #3a4254;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(143,184,255,.12);
+      color: var(--accent-2);
+      border: 1px solid rgba(143,184,255,.22);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      margin-right: 8px;
+      margin-top: 6px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stat {
+      background: #202633;
+      border: 1px solid #2d3546;
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 112px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+
+    .out {
+      background: #0f131c;
+      border: 1px solid #2b3243;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 260px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 15px;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .ok { color: var(--ok); }
+    .danger { color: var(--danger); }
+
+    .sticky-actions {
+      position: sticky;
+      bottom: calc(env(safe-area-inset-bottom) + 10px);
+      z-index: 20;
+      margin-top: 14px;
+      background: rgba(15,17,21,.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>視頻生成效率工具</h1>
+      <p>適合 iPhone / iPad 直接打開使用。可把長文一鍵切成字幕段落、加編號、插入圖片提示語、複製輸出、下載 TXT。</p>
+      <div>
+        <span class="pill">iOS 可用</span>
+        <span class="pill">字幕分段</span>
+        <span class="pill">圖片提示插入</span>
+        <span class="pill">可直接複製</span>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>1. 貼上原始稿</h2>
+        <label for="inputText">原文內容</label>
+        <textarea id="inputText" placeholder="把你的長文貼在這裡，例如旁白稿、腳本、口播文。"></textarea>
+
+        <div class="row two" style="margin-top:12px;">
+          <div>
+            <label for="maxChars">每段字數上限</label>
+            <input id="maxChars" type="number" min="8" max="200" value="44" />
+          </div>
+          <div>
+            <label for="stylePreset">圖片風格</label>
+            <select id="stylePreset">
+              <option value="暗黑半寫實">暗黑半寫實</option>
+              <option value="美式漫畫">美式漫畫</option>
+              <option value="電影感寫實">電影感寫實</option>
+              <option value="自訂">自訂</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" id="customStyleWrap" style="display:none;">
+          <div>
+            <label for="customStyle">自訂圖片風格</label>
+            <input id="customStyle" type="text" placeholder="例如：暗黑奇幻、寫實插畫、超現實電影感" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="promptTemplate">圖片提示文字模板</label>
+            <textarea id="promptTemplate" style="min-height:110px;">（生成（一張）16x9{style}圖片，如果有字幕，請用英文，生成完後請標註對應的句子。）</textarea>
+          </div>
+        </div>
+
+        <div class="switches">
+          <label class="switch"><input id="keepParagraphs" type="checkbox" checked /> 優先保留原本段落結構</label>
+          <label class="switch"><input id="addNumbering" type="checkbox" checked /> 每段前面自動加上編號</label>
+          <label class="switch"><input id="insertPrompt" type="checkbox" checked /> 每段中間插入圖片提示語</label>
+          <label class="switch"><input id="removeExtraSpaces" type="checkbox" checked /> 自動清理多餘空白</label>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="generateBtn">一鍵生成</button>
+          <button class="secondary" id="demoBtn">載入示範內容</button>
+          <button class="ghost" id="clearBtn">清空</button>
+        </div>
+
+        <div class="footer-note">分段邏輯會優先在句號、問號、驚嘆號、逗號、頓號、換行處斷句，盡量控制在你設定的字數附近。</div>
+      </div>
+
+      <div class="card">
+        <h2>2. 輸出結果</h2>
+        <div class="stats">
+          <div class="stat"><b id="segCount">0</b><span class="muted tiny">段落數</span></div>
+          <div class="stat"><b id="charCount">0</b><span class="muted tiny">總字數</span></div>
+          <div class="stat"><b id="avgCount">0</b><span class="muted tiny">平均每段</span></div>
+        </div>
+        <div id="output" class="out">生成後會顯示在這裡。</div>
+        <div class="sticky-actions">
+          <div class="actions" style="margin-top:0;">
+            <button class="primary" id="copyBtn">複製結果</button>
+            <button class="secondary" id="downloadBtn">下載 TXT</button>
+          </div>
+          <div id="copyStatus" class="footer-note">尚未複製</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function getStyle() {
+      const preset = $('stylePreset').value;
+      if (preset === '自訂') {
+        return ($('customStyle').value || '暗黑半寫實').trim();
+      }
+      return preset;
+    }
+
+    function cleanText(text, removeExtraSpaces = true) {
+      let t = text.replace(/\r/g, '');
+      if (removeExtraSpaces) {
+        t = t
+          .replace(/[ \t]+/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .replace(/^[ \t]+|[ \t]+$/gm, '')
+          .trim();
+      }
+      return t;
+    }
+
+    function splitLongChunk(chunk, maxChars) {
+      const tokens = [];
+      let current = '';
+      const pieces = chunk.match(/[^，。！？!?、；;：:\n]+[，。！？!?、；;：:\n]?/g) || [chunk];
+
+      for (const piece of pieces) {
+        const p = piece.trim();
+        if (!p) continue;
+        if ((current + p).length <= maxChars) {
+          current += p;
+        } else {
+          if (current) tokens.push(current.trim());
+          if (p.length <= maxChars) {
+            current = p;
+          } else {
+            let temp = p;
+            while (temp.length > maxChars) {
+              let slice = temp.slice(0, maxChars);
+              const cut = Math.max(
+                slice.lastIndexOf('，'),
+                slice.lastIndexOf('。'),
+                slice.lastIndexOf('、'),
+                slice.lastIndexOf('？'),
+                slice.lastIndexOf('！'),
+                slice.lastIndexOf(','),
+                slice.lastIndexOf('.'),
+                slice.lastIndexOf(' ')
+              );
+              if (cut >= Math.floor(maxChars * 0.45)) {
+                slice = temp.slice(0, cut + 1);
+              }
+              tokens.push(slice.trim());
+              temp = temp.slice(slice.length).trim();
+            }
+            current = temp;
+          }
+        }
+      }
+      if (current.trim()) tokens.push(current.trim());
+      return tokens.filter(Boolean);
+    }
+
+    function splitText(text, maxChars, keepParagraphs) {
+      const paragraphs = keepParagraphs ? text.split(/\n{2,}/) : [text.replace(/\n/g, ' ')];
+      const result = [];
+
+      for (const para of paragraphs) {
+        const blocks = para.split(/\n+/).map(v => v.trim()).filter(Boolean);
+        for (const block of blocks) {
+          if (block.length <= maxChars) {
+            result.push(block);
+          } else {
+            result.push(...splitLongChunk(block, maxChars));
+          }
+        }
+      }
+      return result.filter(Boolean);
+    }
+
+    function buildOutput(segments, options) {
+      const promptText = options.promptTemplate.replaceAll('{style}', options.style);
+      const lines = [];
+
+      segments.forEach((seg, idx) => {
+        const line = options.addNumbering ? `${idx + 1}.\t${seg}` : seg;
+        lines.push(line);
+        if (options.insertPrompt) {
+          lines.push(promptText);
+        }
+      });
+
+      if (options.insertPrompt && lines.length > 0) {
+        const last = lines[lines.length - 1];
+        if (last === promptText) lines.pop();
+      }
+
+      return lines.join('\n\n');
+    }
+
+    function updateStats(segments, originalText) {
+      $('segCount').textContent = segments.length;
+      $('charCount').textContent = originalText.length;
+      $('avgCount').textContent = segments.length ? Math.round(originalText.length / segments.length) : 0;
+    }
+
+    function generate() {
+      const raw = $('inputText').value;
+      const maxChars = Math.max(8, Math.min(200, parseInt($('maxChars').value || '44', 10)));
+      const style = getStyle();
+      const options = {
+        style,
+        promptTemplate: $('promptTemplate').value || '（生成（一張）16x9{style}圖片，如果有字幕，請用英文，生成完後請標註對應的句子。）',
+        keepParagraphs: $('keepParagraphs').checked,
+        addNumbering: $('addNumbering').checked,
+        insertPrompt: $('insertPrompt').checked,
+        removeExtraSpaces: $('removeExtraSpaces').checked
+      };
+
+      const cleaned = cleanText(raw, options.removeExtraSpaces);
+      if (!cleaned) {
+        $('output').textContent = '請先貼上內容。';
+        updateStats([], '');
+        return;
+      }
+
+      const segments = splitText(cleaned, maxChars, options.keepParagraphs);
+      const output = buildOutput(segments, options);
+      $('output').textContent = output;
+      updateStats(segments, cleaned);
+    }
+
+    async function copyOutput() {
+      const text = $('output').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        $('copyStatus').innerHTML = '<span class="ok">已複製到剪貼簿</span>';
+      } catch (e) {
+        const range = document.createRange();
+        range.selectNodeContents($('output'));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        $('copyStatus').innerHTML = '<span class="danger">已選取文字，若自動複製失敗，請手動點選複製。</span>';
+      }
+    }
+
+    function downloadTxt() {
+      const text = $('output').textContent;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '視頻生成效率工具_輸出結果.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadDemo() {
+      $('inputText').value = '如果有一天，你走進一座古老宮殿，原本熱鬧的人群突然全部消失。\n\n四周安靜得異常，連風聲都像被抽走了一樣。\n\n你抬起頭，看見遠處走來的人，穿著幾百年前的服裝，就像歷史突然裂開一道縫。';
+      generate();
+    }
+
+    function clearAll() {
+      $('inputText').value = '';
+      $('output').textContent = '生成後會顯示在這裡。';
+      $('copyStatus').textContent = '尚未複製';
+      updateStats([], '');
+    }
+
+    $('stylePreset').addEventListener('change', () => {
+      $('customStyleWrap').style.display = $('stylePreset').value === '自訂' ? 'block' : 'none';
+    });
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyBtn').addEventListener('click', copyOutput);
+    $('downloadBtn').addEventListener('click', downloadTxt);
+    $('demoBtn').addEventListener('click', loadDemo);
+    $('clearBtn').addEventListener('click', clearAll);
+
+    // 預設先載入空白統計
+    updateStats([], '');
+  </script>
+</body>
+</html>
