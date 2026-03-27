@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>影片內容工廠 3.0</title>
+<style>
+body{font-family:-apple-system;padding:15px;background:#111;color:#fff}
+textarea{width:100%;height:120px;margin:10px 0;background:#222;color:#fff;border:none;padding:10px}
+button{width:100%;padding:15px;margin:10px 0;background:#0f62fe;color:#fff;border:none;font-size:16px}
+.output{white-space:pre-wrap;background:#000;padding:10px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<h2>🔥 影片內容工廠 3.0</h2>
+
+<textarea id="input" placeholder="輸入主題或一段內容..."></textarea>
+
+<button onclick="generate()">一鍵生成</button>
+
+<div class="output" id="output"></div>
+
+<script>
+function generate(){
+let text=document.getElementById("input").value;
+
+let titles=[
+"這件事，99%的人都不知道",
+"如果你現在看到這個，你已經太晚了",
+"世界正在發生的事，比你想的更可怕",
+"這個真相，被隱藏了很久",
+"你以為是真的，其實完全錯了"
+];
+
+let result="【🔥YouTube標題】\n";
+titles.forEach((t,i)=>{result+=(i+1)+". "+t+"\n"});
+
+result+="\n【🎬長影音腳本】\n";
+
+let parts=text.match(/.{1,44}/g)||[];
+parts.forEach((p,i)=>{
+result+=(i+1)+". "+p+"\n（生成（一張）16x9暗黑半寫實圖片，如果有字幕，請用英文）\n\n";
+});
+
+result+="\n【📱Shorts版本】\n";
+result+=parts.slice(0,3).join("\n");
+
+document.getElementById("output").innerText=result;
+}
+</script>
+
+</body>
+</html>
